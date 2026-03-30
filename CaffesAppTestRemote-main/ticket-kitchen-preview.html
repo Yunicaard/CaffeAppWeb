@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>CaffeApp — Preview Tickets de Cocina</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #1a1a2e;
+      font-family: 'Segoe UI', sans-serif;
+      padding: 40px 20px;
+      min-height: 100vh;
+    }
+
+    h1 {
+      text-align: center;
+      color: #e0e0e0;
+      font-size: 1.5rem;
+      margin-bottom: 6px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+    .subtitle {
+      text-align: center;
+      color: #888;
+      font-size: 0.85rem;
+      margin-bottom: 40px;
+    }
+
+    .grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 32px;
+      justify-content: center;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* ── Columna por rol ── */
+    .col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .col-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 4px 14px;
+      border-radius: 20px;
+    }
+    .col-label.alumno   { background: #1a3a5c; color: #7ec8e3; }
+    .col-label.profesor { background: #1e3a1e; color: #7de37d; }
+    .col-label.pas      { background: #3a1e3a; color: #e37de3; }
+    .col-label.no-alergen { background: #3a2a0a; color: #e3c07d; }
+
+    /* ── Ticket térmica ── */
+    .receipt {
+      background: #fffef8;
+      width: 290px;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #111;
+      padding: 0;
+      border-radius: 4px 4px 0 0;
+
+      /* Sombra que simula papel */
+      box-shadow:
+        0 2px 4px rgba(0,0,0,.3),
+        0 8px 16px rgba(0,0,0,.25);
+
+      /* Borde superior ligeramente irregular */
+      border-top: 3px solid #e8e0cc;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Corte de papel en la parte inferior */
+    .receipt::after {
+      content: '';
+      display: block;
+      height: 14px;
+      background:
+        radial-gradient(circle at 8px -2px, #1a1a2e 6px, transparent 6px),
+        radial-gradient(circle at 24px -2px, #1a1a2e 6px, transparent 6px),
+        radial-gradient(circle at 40px -2px, #1a1a2e 6px, transparent 6px),
+        radial-gradient(circle at 56px -2px, #1a1a2e 6px, transparent 6px),
+        radial-gradient(circle at 72px -2px, #1a1a2e 6px, transparent 6px),
+        radial-gradient(circle at 88px -2px, #1a1a2e 6px, transparent 6px),
+        radial-gradient(circle at 104px -2px, #1a1a2e 6px, transparent 6px),
+        radial-gradient(circle at 120px -2px, #1a1a2e 6px, transparent 6px),
+        radial-gradient(circle at 136px -2px, #1a1a2e 6px, transparent 6px),
+        radial-gradient(circle at 152px -2px, #1a1a2e 6px, transparent 6px),
+        radial-gradient(circle at 168px -2px, #1a1a2e 6px, transparent 6px),
+        radial-gradient(circle at 184px -2px, #1a1a2e 6px, transparent 6px),
+        radial-gradient(circle at 200px -2px, #1a1a2e 6px, transparent 6px),
+        radial-gradient(circle at 216px -2px, #1a1a2e 6px, transparent 6px),
+        radial-gradient(circle at 232px -2px, #1a1a2e 6px, transparent 6px),
+        radial-gradient(circle at 248px -2px, #1a1a2e 6px, transparent 6px),
+        radial-gradient(circle at 264px -2px, #1a1a2e 6px, transparent 6px),
+        radial-gradient(circle at 280px -2px, #1a1a2e 6px, transparent 6px);
+      background-color: #fffef8;
+    }
+
+    .receipt-inner { padding: 14px 12px 4px; }
+
+    /* ── Zonas del ticket ── */
+    .t-center    { text-align: center; }
+    .t-left      { text-align: left; }
+    .t-bold      { font-weight: 700; }
+    .t-big       { font-size: 16px; font-weight: 700; letter-spacing: 1px; }
+    .t-huge      { font-size: 14px; font-weight: 700; }
+    .t-muted     { color: #666; font-size: 11.5px; }
+    .t-sep       { border: none; border-top: 1px dashed #aaa; margin: 7px 0; }
+    .t-sep2      { border: none; border-top: 2px solid #555; margin: 7px 0; }
+    .t-lf        { height: 6px; }
+
+    .t-header-block {
+      background: #111;
+      color: #fff;
+      text-align: center;
+      padding: 8px 4px;
+      margin: -14px -12px 10px;
+      letter-spacing: 2px;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    /* Zona de identidad del cliente */
+    .t-identity {
+      background: #f5f0e8;
+      border-left: 3px solid #888;
+      padding: 6px 8px;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+    .t-identity .row { display: flex; gap: 4px; }
+    .t-identity .key { color: #555; min-width: 52px; }
+    .t-identity .val { font-weight: 600; }
+
+    /* Artículo del pedido */
+    .t-item { margin-bottom: 6px; }
+    .t-item-line {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+    }
+    .t-item-line .name { flex: 1; }
+    .t-item-line .price { white-space: nowrap; padding-left: 6px; }
+    .t-mod { font-size: 11.5px; color: #555; padding-left: 14px; }
+    .t-mod.removed { color: #c0392b; }
+    .t-mod.extra   { color: #1a6b2a; }
+
+    /* Sección alérgenos */
+    .t-allergens {
+      background: #111;
+      color: #fff;
+      padding: 7px 8px;
+      margin: 8px 0 4px;
+      font-size: 11.5px;
+    }
+    .t-allergens .title {
+      text-align: center;
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+    }
+    .t-allergens .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 4px;
+    }
+    .t-allergens .chip {
+      background: #e74c3c;
+      color: #fff;
+      padding: 1px 7px;
+      border-radius: 3px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .t-allergens .no-allergens {
+      color: #aaa;
+      font-style: italic;
+      font-size: 11px;
+    }
+
+    /* Total */
+    .t-total-block {
+      text-align: center;
+      padding: 6px 0;
+    }
+    .t-total-label { font-size: 11px; color: #888; }
+    .t-total-value { font-size: 18px; font-weight: 700; letter-spacing: 1px; }
+
+    /* ── Leyenda inferior ── */
+    .legend {
+      margin-top: 40px;
+      text-align: center;
+      color: #666;
+      font-size: 0.8rem;
+    }
+    .legend span { color: #aaa; }
+  </style>
+</head>
+<body>
+
+<h1>☕ CaffeApp — Tickets de Cocina</h1>
+<p class="subtitle">Vista previa del ticket físico que imprime la cafetería por cada pedido</p>
+
+<div class="grid">
+
+  <!-- ══════════════════════════════════════════════════
+       ALUMNO — con alérgenos y curso
+  ══════════════════════════════════════════════════════ -->
+  <div class="col">
+    <span class="col-label alumno">🎓 Alumno · con alérgenos</span>
+    <div class="receipt">
+      <div class="receipt-inner">
+
+        <div class="t-header-block">☕ CaffeApp ☕</div>
+
+        <div class="t-center t-muted">26/03/2026&nbsp;&nbsp;10:30</div>
+        <div class="t-lf"></div>
+        <div class="t-center t-bold">Pedido #CAF-0001</div>
+        <hr class="t-sep2">
+
+        <div class="t-identity">
+          <div class="row"><span class="key">Nombre:</span><span class="val">María García López</span></div>
+          <div class="row"><span class="key">Rol:</span><span class="val">Alumno</span></div>
+          <div class="row"><span class="key">Curso:</span><span class="val">1º DAW</span></div>
+        </div>
+
+        <hr class="t-sep">
+
+        <div class="t-bold t-left" style="margin-bottom:6px">PEDIDO</div>
+
+        <div class="t-item">
+          <div class="t-item-line">
+            <span class="name">2x Café Latte</span>
+            <span class="price">7.40EUR</span>
+          </div>
+          <div class="t-mod removed">✕ Sin: Espuma de leche</div>
+          <div class="t-mod extra">+ Sirope de vainilla</div>
+        </div>
+
+        <div class="t-item">
+          <div class="t-item-line">
+            <span class="name">1x Croissant</span>
+            <span class="price">3.25EUR</span>
+          </div>
+          <div class="t-mod extra">+ Relleno jamón y queso</div>
+        </div>
+
+        <hr class="t-sep">
+
+        <div class="t-total-block">
+          <div class="t-total-label">TOTAL DEL PEDIDO</div>
+          <div class="t-total-value">10.65 EUR</div>
+        </div>
+
+        <hr class="t-sep">
+
+        <!-- Sección alérgenos — SOLO en ticket alumno -->
+        <div class="t-allergens">
+          <div class="title">⚠ ALÉRGENOS DEL CLIENTE ⚠</div>
+          <div class="chips">
+            <span class="chip">Gluten</span>
+            <span class="chip">Lácteos</span>
+          </div>
+        </div>
+
+        <div class="t-lf"></div><div class="t-lf"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════
+       ALUMNO — sin alérgenos registrados
+  ══════════════════════════════════════════════════════ -->
+  <div class="col">
+    <span class="col-label no-alergen">🎓 Alumno · sin alérgenos</span>
+    <div class="receipt">
+      <div class="receipt-inner">
+
+        <div class="t-header-block">☕ CaffeApp ☕</div>
+
+        <div class="t-center t-muted">26/03/2026&nbsp;&nbsp;12:00</div>
+        <div class="t-lf"></div>
+        <div class="t-center t-bold">Pedido #CAF-0004</div>
+        <hr class="t-sep2">
+
+        <div class="t-identity">
+          <div class="row"><span class="key">Nombre:</span><span class="val">Luis Torres Pérez</span></div>
+          <div class="row"><span class="key">Rol:</span><span class="val">Alumno</span></div>
+          <div class="row"><span class="key">Curso:</span><span class="val">2º ASIR</span></div>
+        </div>
+
+        <hr class="t-sep">
+
+        <div class="t-bold t-left" style="margin-bottom:6px">PEDIDO</div>
+
+        <div class="t-item">
+          <div class="t-item-line">
+            <span class="name">2x Café Latte</span>
+            <span class="price">7.40EUR</span>
+          </div>
+          <div class="t-mod removed">✕ Sin: Espuma de leche</div>
+          <div class="t-mod extra">+ Sirope de vainilla</div>
+        </div>
+
+        <div class="t-item">
+          <div class="t-item-line">
+            <span class="name">1x Croissant</span>
+            <span class="price">3.25EUR</span>
+          </div>
+          <div class="t-mod extra">+ Relleno jamón y queso</div>
+        </div>
+
+        <hr class="t-sep">
+
+        <div class="t-total-block">
+          <div class="t-total-label">TOTAL DEL PEDIDO</div>
+          <div class="t-total-value">10.65 EUR</div>
+        </div>
+
+        <hr class="t-sep">
+
+        <div class="t-allergens">
+          <div class="title">⚠ ALÉRGENOS DEL CLIENTE ⚠</div>
+          <div class="no-allergens">Sin alérgenos registrados</div>
+        </div>
+
+        <div class="t-lf"></div><div class="t-lf"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════
+       PROFESOR
+  ══════════════════════════════════════════════════════ -->
+  <div class="col">
+    <span class="col-label profesor">👨‍🏫 Profesor</span>
+    <div class="receipt">
+      <div class="receipt-inner">
+
+        <div class="t-header-block">☕ CaffeApp ☕</div>
+
+        <div class="t-center t-muted">26/03/2026&nbsp;&nbsp;11:15</div>
+        <div class="t-lf"></div>
+        <div class="t-center t-bold">Pedido #CAF-0002</div>
+        <hr class="t-sep2">
+
+        <div class="t-identity">
+          <div class="row"><span class="key">Nombre:</span><span class="val">Carlos López Martínez</span></div>
+          <div class="row"><span class="key">Rol:</span><span class="val">Profesor</span></div>
+        </div>
+
+        <hr class="t-sep">
+
+        <div class="t-bold t-left" style="margin-bottom:6px">PEDIDO</div>
+
+        <div class="t-item">
+          <div class="t-item-line">
+            <span class="name">2x Café Latte</span>
+            <span class="price">7.40EUR</span>
+          </div>
+          <div class="t-mod removed">✕ Sin: Espuma de leche</div>
+          <div class="t-mod extra">+ Sirope de vainilla</div>
+        </div>
+
+        <div class="t-item">
+          <div class="t-item-line">
+            <span class="name">1x Croissant</span>
+            <span class="price">3.25EUR</span>
+          </div>
+          <div class="t-mod extra">+ Relleno jamón y queso</div>
+        </div>
+
+        <hr class="t-sep">
+
+        <div class="t-total-block">
+          <div class="t-total-label">TOTAL DEL PEDIDO</div>
+          <div class="t-total-value">10.65 EUR</div>
+        </div>
+
+        <hr class="t-sep">
+        <div class="t-lf"></div>
+        <div class="t-lf"></div>
+        <div class="t-lf"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════
+       PAS
+  ══════════════════════════════════════════════════════ -->
+  <div class="col">
+    <span class="col-label pas">👩‍💼 PAS</span>
+    <div class="receipt">
+      <div class="receipt-inner">
+
+        <div class="t-header-block">☕ CaffeApp ☕</div>
+
+        <div class="t-center t-muted">26/03/2026&nbsp;&nbsp;09:45</div>
+        <div class="t-lf"></div>
+        <div class="t-center t-bold">Pedido #CAF-0003</div>
+        <hr class="t-sep2">
+
+        <div class="t-identity">
+          <div class="row"><span class="key">Nombre:</span><span class="val">Ana Martínez Ruiz</span></div>
+          <div class="row"><span class="key">Rol:</span><span class="val">PAS</span></div>
+        </div>
+
+        <hr class="t-sep">
+
+        <div class="t-bold t-left" style="margin-bottom:6px">PEDIDO</div>
+
+        <div class="t-item">
+          <div class="t-item-line">
+            <span class="name">2x Café Latte</span>
+            <span class="price">7.40EUR</span>
+          </div>
+          <div class="t-mod removed">✕ Sin: Espuma de leche</div>
+          <div class="t-mod extra">+ Sirope de vainilla</div>
+        </div>
+
+        <div class="t-item">
+          <div class="t-item-line">
+            <span class="name">1x Croissant</span>
+            <span class="price">3.25EUR</span>
+          </div>
+          <div class="t-mod extra">+ Relleno jamón y queso</div>
+        </div>
+
+        <hr class="t-sep">
+
+        <div class="t-total-block">
+          <div class="t-total-label">TOTAL DEL PEDIDO</div>
+          <div class="t-total-value">10.65 EUR</div>
+        </div>
+
+        <hr class="t-sep">
+        <div class="t-lf"></div>
+        <div class="t-lf"></div>
+        <div class="t-lf"></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /grid -->
+
+<div class="legend">
+  <p>Tickets de cocina impresos por la impresora térmica (ESC/POS vía TCP).</p>
+  <p style="margin-top:6px">
+    <span>Alumno</span> → nombre + rol + curso + alérgenos &nbsp;|&nbsp;
+    <span>Profesor / PAS</span> → nombre + rol (sin alérgenos)
+  </p>
+  <p style="margin-top:10px; color:#555">
+    Para probar con datos reales: <code style="color:#7ec8e3">node src/utils/printer.test.js</code>
+  </p>
+</div>
+
+</body>
+</html>

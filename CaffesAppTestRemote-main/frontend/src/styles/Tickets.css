@@ -1,0 +1,256 @@
+/* ── Tickets.css ─────────────────────────────────────────────────────────── */
+
+.tickets-wrapper {
+    min-height: 100vh;
+    background: #f5f0eb;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 80px;
+}
+
+/* Header */
+.tickets-header {
+    background: linear-gradient(135deg, #5C3317 0%, #3D1E0E 100%);
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.tk-back-btn {
+    background: rgba(255,255,255,0.15);
+    border: none;
+    color: #fff;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.tickets-title {
+    color: #fff;
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0;
+    flex: 1;
+    text-align: center;
+}
+
+.tk-spacer { width: 36px; }
+
+/* Content area */
+.tickets-content {
+    flex: 1;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+/* Empty state */
+.tk-empty {
+    text-align: center;
+    padding: 60px 20px;
+    color: #9ca3af;
+}
+.tk-empty span { font-size: 48px; display: block; margin-bottom: 12px; }
+.tk-empty h3   { color: #4b5563; margin: 0 0 8px; font-size: 18px; }
+.tk-empty p    { margin: 0 0 20px; font-size: 14px; }
+
+.tk-order-btn {
+    background: #6F4E37;
+    color: #fff;
+    border: none;
+    padding: 12px 28px;
+    border-radius: 24px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* ── Ticket card ─────────────────────────────────────────────────────────── */
+.tk-ticket {
+    background: #fff;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.tk-ticket:active { transform: scale(0.98); }
+.tk-ticket.expanded { box-shadow: 0 4px 20px rgba(0,0,0,0.13); }
+
+.tk-ticket-top {
+    padding: 16px 18px 14px;
+}
+
+.tk-ticket-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+.tk-order-num {
+    font-size: 17px;
+    font-weight: 700;
+    color: #1a1a2e;
+}
+.tk-order-date {
+    font-size: 12px;
+    color: #9ca3af;
+    margin-top: 2px;
+}
+
+.tk-status-badge {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+}
+
+/* Items preview */
+.tk-preview-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+.tk-preview-item {
+    font-size: 13px;
+    color: #4b5563;
+    background: #f3f4f6;
+    padding: 3px 10px;
+    border-radius: 12px;
+}
+.tk-preview-more {
+    font-size: 13px;
+    color: #9ca3af;
+    padding: 3px 6px;
+}
+
+.tk-ticket-footer-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.tk-total {
+    font-size: 16px;
+    font-weight: 700;
+    color: #6F4E37;
+}
+.tk-expand-hint {
+    font-size: 12px;
+    color: #9ca3af;
+}
+
+/* ── Perforated divider ──────────────────────────────────────────────────── */
+.tk-perforated {
+    height: 1px;
+    background: repeating-linear-gradient(
+        to right,
+        #d1d5db 0px,
+        #d1d5db 8px,
+        transparent 8px,
+        transparent 16px
+    );
+    margin: 0 12px;
+    position: relative;
+}
+.tk-perforated::before,
+.tk-perforated::after {
+    content: '';
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    background: #f5f0eb;
+    border-radius: 50%;
+    top: -10px;
+}
+.tk-perforated::before { left: -22px; }
+.tk-perforated::after  { right: -22px; }
+
+/* ── Ticket body (expanded) ──────────────────────────────────────────────── */
+.tk-ticket-body {
+    padding: 16px 18px 20px;
+    font-family: 'Courier New', monospace;
+    background: #fdfaf7;
+}
+
+.tk-brand {
+    text-align: center;
+    margin-bottom: 8px;
+}
+.tk-brand-icon { font-size: 22px; }
+.tk-brand-name {
+    display: block;
+    font-size: 16px;
+    font-weight: 700;
+    color: #5C3317;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.tk-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #9ca3af;
+    margin-bottom: 10px;
+}
+
+.tk-divider-line {
+    border-top: 1px dashed #d1d5db;
+    margin: 8px 0;
+}
+
+.tk-item-row {
+    margin-bottom: 6px;
+}
+.tk-item-main {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: #374151;
+}
+.tk-item-qty   { color: #6b7280; min-width: 24px; }
+.tk-item-name  { flex: 1; }
+.tk-item-price { font-weight: 600; white-space: nowrap; }
+.tk-item-mods  {
+    font-size: 11px;
+    color: #9ca3af;
+    padding-left: 30px;
+    margin-top: 2px;
+}
+.tk-item-mods.extras { color: #059669; }
+
+.tk-total-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 4px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #1a1a2e;
+}
+.tk-total-amount {
+    font-size: 18px;
+    color: #6F4E37;
+}
+
+.tk-footer-note {
+    text-align: center;
+    margin-top: 14px;
+    font-size: 11px;
+    color: #9ca3af;
+    letter-spacing: 0.5px;
+}
